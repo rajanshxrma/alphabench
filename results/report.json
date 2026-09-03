@@ -1,0 +1,147 @@
+{
+  "generated_at": "2026-09-03T01:25:07.412694+00:00",
+  "universe": {
+    "n_tickers": 42,
+    "tickers_by_exchange": {
+      "US": [
+        "AAPL",
+        "MSFT",
+        "JPM",
+        "XOM",
+        "JNJ",
+        "PG",
+        "KO",
+        "WMT",
+        "DIS",
+        "HD",
+        "V",
+        "MA",
+        "UNH",
+        "PFE",
+        "CVX",
+        "BAC",
+        "INTC",
+        "CSCO",
+        "VZ",
+        "T",
+        "MRK",
+        "ABT",
+        "CRM",
+        "ORCL",
+        "IBM",
+        "GE",
+        "CAT",
+        "BA",
+        "MCD",
+        "NKE",
+        "PEP",
+        "COST",
+        "ADBE",
+        "QCOM",
+        "TXN",
+        "HON"
+      ],
+      "UK": [
+        "VOD.L",
+        "BP.L",
+        "HSBA.L"
+      ],
+      "DE": [
+        "SAP.DE",
+        "SIE.DE",
+        "BAS.DE"
+      ]
+    },
+    "source": "Yahoo Finance (yfinance) daily OHLCV + dividends"
+  },
+  "data": {
+    "start": "2015-01-02",
+    "end": "2026-09-01",
+    "n_raw_rows": 123293,
+    "rebalance_frequency": "monthly",
+    "n_rebalance_periods": 140,
+    "min_history_days_required": 273
+  },
+  "portfolio_construction": {
+    "method": "equal-weighted long/short quintile",
+    "n_quantiles": 5,
+    "long_leg": "top quintile by signal score, equal-weighted, sums to +100% NAV",
+    "short_leg": "bottom quintile by signal score, equal-weighted, sums to -100% NAV",
+    "gross_exposure": "200% (dollar-neutral)",
+    "rationale": "long/short chosen over long-only: 42 liquid large-cap names across three developed exchanges (US/UK/DE) is wide enough to support a clean 8-name-per-leg quintile split with realistic shorting; a thinner universe would make long-only the honest choice instead."
+  },
+  "cost_model": {
+    "type": "fixed bps per unit of one-way turnover",
+    "bps": 10.0,
+    "turnover_definition": "0.5 * sum(|w_t - w_(t-1)|) across all names",
+    "citation": "order-of-magnitude in line with Novy-Marx & Velikov (2016) large-cap cost assumptions; not a fitted/estimated number"
+  },
+  "signals": {
+    "momentum_12_1": {
+      "definition": "close[t-21]/close[t-252] - 1 (12-1 month momentum, skip-month)",
+      "n_periods": 140,
+      "mean_ic": 0.019980665695554425,
+      "ic_std": 0.2531574506461322,
+      "ic_ir": 0.07892584494178581,
+      "avg_turnover": 0.4547619047619048,
+      "gross_sharpe": 0.20164723170511487,
+      "net_sharpe": 0.17011293447741976,
+      "gross_ann_return": 0.03497263148992438,
+      "net_ann_return": 0.029515488632781535,
+      "gross_total_return": 0.26056054265505146,
+      "net_total_return": 0.18263546931734664
+    },
+    "mean_reversion_5d": {
+      "definition": "-(close[t]/close[t-5] - 1) (short-horizon reversal)",
+      "n_periods": 140,
+      "mean_ic": 0.009208314574186865,
+      "ic_std": 0.22750535118953058,
+      "ic_ir": 0.04047515597343284,
+      "avg_turnover": 1.5230158730158732,
+      "gross_sharpe": 0.033799883683560544,
+      "net_sharpe": -0.08202042566844485,
+      "gross_ann_return": 0.005335148616635071,
+      "net_ann_return": -0.012941041859555392,
+      "gross_total_return": -0.077407584578845,
+      "net_total_return": -0.2548443160376831
+    },
+    "value_div_yield": {
+      "definition": "trailing 365-day dividends / price[t] (point-in-time TTM dividend yield)",
+      "n_periods": 140,
+      "mean_ic": -0.04287409077609247,
+      "ic_std": 0.2807494280408231,
+      "ic_ir": -0.1527130120096211,
+      "avg_turnover": 0.14682539682539683,
+      "gross_sharpe": -0.6131790339051518,
+      "net_sharpe": -0.6227252858616247,
+      "gross_ann_return": -0.1122815757788725,
+      "net_ann_return": -0.11404348054077726,
+      "gross_total_return": -0.7804076529228816,
+      "net_total_return": -0.7849377231021242
+    },
+    "random_baseline": {
+      "definition": "i.i.d. Uniform(-1, 1) per (date, ticker), seed=42 -- sanity check only",
+      "n_periods": 140,
+      "mean_ic": -0.0065727482144304124,
+      "ic_std": 0.13949862514385428,
+      "ic_ir": -0.04711693902110103,
+      "avg_turnover": 1.5611111111111111,
+      "gross_sharpe": -0.3523968834071331,
+      "net_sharpe": -0.536340714824147,
+      "gross_ann_return": -0.03587051253641257,
+      "net_ann_return": -0.05460384586974591,
+      "gross_total_return": -0.3817040499483084,
+      "net_total_return": -0.5036050080871747
+    }
+  },
+  "findings": {
+    "survives_net_of_costs": [
+      "momentum_12_1"
+    ],
+    "fails_net_of_costs": [
+      "mean_reversion_5d",
+      "value_div_yield"
+    ],
+    "notes": "mean_reversion_5d has a small positive gross Sharpe but ~150% average monthly turnover flips it net-negative after the 10bps cost model -- the signal decays too fast for monthly rebalancing to monetize cheaply. value_div_yield (TTM dividend yield) has a negative IC and negative Sharpe both gross and net over 2015-2026: high-yield names underperformed the universe median through this specific bull-market-heavy sample, so this proxy does not show the value premium reported in older/longer-sample academic literature. momentum_12_1 is the only signal here with positive Sharpe both gross and net of costs, though the margin over random-signal noise (see random_baseline) is modest -- see README Limitations."
+  }
+}
