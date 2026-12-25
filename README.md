@@ -95,4 +95,6 @@ docker build -t alphabench .
 docker run --rm alphabench
 ```
 
+If this was useful to you, a star on the repo helps other people find it.
+
 [MIT license](LICENSE)
