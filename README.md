@@ -19,6 +19,13 @@ net. Dividend yield has negative gross Sharpe and negative rank IC, even with th
 lowest turnover of the three signals. The IC values are small in this universe, and
 the random control provides a reference for their magnitude.
 
+[A permutation test](scripts/permutation_test.py) asks whether a mean IC that size could be
+luck. It hands each ticker another ticker's score history, 10,000 times, and compares.
+Dividend yield's negative IC is unlikely to be chance (p = 0.008). Momentum's (p = 0.18) and
+reversal's (p = 0.47) can't be told apart from it, so momentum's positive net Sharpe is not
+evidence of an edge. The numbers are in
+[results/permutation_test.json](results/permutation_test.json).
+
 ## Audit a monthly rebalance
 
 1. [Build the signal panel](alphabench/signals.py). Pivot the closes onto the
